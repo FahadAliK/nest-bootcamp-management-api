@@ -11,7 +11,7 @@ import { CourseModule } from './course/course.module';
 import { ReviewsModule } from './reviews/reviews.module';
 import { EmailModule } from './email/email.module';
 import { OtpModule } from './otp/otp.module';
-
+import { ThrottlerModule } from '@nestjs/throttler';
 @Module({
   imports: [
     AuthModule,
@@ -24,6 +24,14 @@ import { OtpModule } from './otp/otp.module';
     ReviewsModule,
     EmailModule,
     OtpModule,
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 60000, // 60 seconds
+          limit: 10,
+        },
+      ],
+    }),
   ],
   controllers: [AppController],
   providers: [AppService],
