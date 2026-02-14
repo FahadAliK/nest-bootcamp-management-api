@@ -7,17 +7,75 @@
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "mongodb"
   url      = env("DATABASE_URL")
 }
-
+enum Role {
+  USER 
+  ADMIN
+}
 model User {
   id    String  @id @default(auto()) @map("_id") @db.ObjectId
   name  String 
-  email String  @unique
+  email String  @unique()
   password String
-  role String
+  role Role
+  otp String
+  otpExpiry DateTime
+  emailVerified Boolean @default(false)
+  bootcamps Bootcamp[]
+  courses Course[]
+  reviews Review[]
+}
+
+enum GeoType {
+  Point
+}
+enum Careers {
+   WEB_DEVELOPMENT @map("Web Development")
+   MOBILE_DEVELOPMENT @map("Mobile Development")
+   UI_UX @map("UI/UX")
+   DATA_SCIENCE @map("Data Science")
+   Business
+   Other
+}
+type GeoPoint {
+  type GeoType
+  coordinates Float[]
+}
+model Bootcamp {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+  description String
+  location GeoPoint
+  careers Careers[]
+  author User @relation(fields: [authorId], references: [id])
+  authorId String @db.ObjectId
+  courses Course[]
+}
+
+model Course {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  title String
+  description String
+  author User @relation(fields: [authorId], references: [id])
+  authorId String @db.ObjectId
+  bootcamp Bootcamp @relation(fields: [bootcampId], references: [id])
+  bootcampId String @db.ObjectId
+  reviews Review[]
+}
+
+model Review {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  text String
+  rating Int
+  createdAt DateTime @default(now())
+  course Course @relation(fields: [courseId], references: [id])
+  courseId String @db.ObjectId
+  author User @relation(fields: [authorId], references: [id])
+  authorId String @db.ObjectId
 }
